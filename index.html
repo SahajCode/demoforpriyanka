@@ -12,6 +12,7 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Montserrat for Pricing, Playfair for Headings, Lato for Body -->
     <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Montserrat:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     
     <!-- Three.js for Fabric Animation -->
@@ -73,6 +74,8 @@
             background-color: #FAF9F6;
             color: #3E2723;
             overflow-x: hidden;
+            /* Improved scrolling performance */
+            -webkit-overflow-scrolling: touch;
         }
 
         /* View Switching Logic */
@@ -112,11 +115,12 @@
             height: 100vh;
             z-index: 0;
             transition: opacity 1s ease;
+            pointer-events: none; /* Allows scrolling over canvas easily */
         }
 
         .glass-nav {
             background: rgba(250, 249, 246, 0.95);
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(8px); /* Reduced blur for performance */
             border-bottom: 1px solid rgba(62, 39, 35, 0.1);
         }
 
@@ -259,7 +263,7 @@
     <!-- PAGE: HOME -->
     <div id="view-home" class="page-view active">
         <!-- 1. Hero Section -->
-        <section class="relative h-screen flex items-center justify-center overflow-hidden">
+        <section id="hero-section" class="relative h-screen flex items-center justify-center overflow-hidden">
             <div id="fabric-canvas"></div>
             <div class="absolute inset-0 bg-gradient-to-b from-veloruh-cream/10 via-transparent to-veloruh-cream/90 pointer-events-none z-10"></div>
             <div class="relative z-20 text-center px-4 max-w-4xl mx-auto mt-16">
@@ -283,9 +287,9 @@
         </section>
         
         <!-- 2. Best Sellers Section (Moved Up) -->
-        <section class="py-24 bg-white z-20 relative border-t border-veloruh-base/5">
+        <section class="py-16 md:py-24 bg-white z-20 relative border-t border-veloruh-base/5">
             <div class="max-w-7xl mx-auto px-4">
-                <div class="text-center mb-16 reveal">
+                <div class="text-center mb-12 md:mb-16 reveal">
                     <span class="text-veloruh-gold uppercase tracking-widest text-sm font-bold mb-4 block">Customer Favorites</span>
                     <h2 class="font-serif text-4xl text-veloruh-base">Best Selling</h2>
                     <div class="h-1 w-20 bg-veloruh-base/10 mx-auto mt-6"></div>
@@ -296,10 +300,10 @@
             </div>
         </section>
 
-        <!-- 3. The Essence (Features) -->
-        <section class="py-24 bg-veloruh-cream relative z-20">
+        <!-- 3. The Essence (Features) - Reduced padding for mobile -->
+        <section class="py-12 md:py-24 bg-veloruh-cream relative z-20">
             <div class="max-w-7xl mx-auto px-4">
-                 <div class="text-center mb-16 reveal">
+                 <div class="text-center mb-8 md:mb-16 reveal">
                     <span class="text-veloruh-gold uppercase tracking-widest text-sm font-bold mb-4 block">The Experience</span>
                     <h2 class="font-serif text-3xl md:text-4xl text-veloruh-base mb-6">Beyond Gender. Pure Comfort.</h2>
                     <p class="text-veloruh-base/70 font-light max-w-2xl mx-auto">
@@ -307,7 +311,7 @@
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-16 text-center">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16 text-center">
                     <div class="reveal group">
                         <div class="w-16 h-16 mx-auto mb-6 border border-veloruh-base rounded-full flex items-center justify-center group-hover:bg-veloruh-base transition-colors duration-500">
                             <i data-lucide="feather" class="w-6 h-6 text-veloruh-base group-hover:text-veloruh-cream transition-colors duration-500"></i>
@@ -334,7 +338,7 @@
         </section>
 
         <!-- 4. New Arrivals Section -->
-        <section class="py-24 bg-white z-20 relative border-t border-veloruh-base/5">
+        <section class="py-16 md:py-24 bg-white z-20 relative border-t border-veloruh-base/5">
              <div class="max-w-7xl mx-auto px-4">
                 <div class="flex justify-between items-end mb-12 reveal">
                     <div>
@@ -349,11 +353,17 @@
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-6" id="trending-grid">
                     <!-- Populated by JS -->
                 </div>
+                <!-- Mobile View All Button -->
+                <div class="mt-8 text-center md:hidden">
+                     <a href="#" onclick="navigateTo('collection')" class="inline-flex items-center text-sm uppercase tracking-widest hover:text-veloruh-gold transition-colors text-veloruh-base border-b border-veloruh-base/20 pb-1">
+                        View All <i data-lucide="arrow-right" class="ml-2 w-4 h-4"></i>
+                    </a>
+                </div>
             </div>
         </section>
 
         <!-- 5. Scrolling Testimonials Section -->
-        <section class="py-24 bg-veloruh-cream z-20 relative overflow-hidden">
+        <section class="py-16 md:py-24 bg-veloruh-cream z-20 relative overflow-hidden">
             <div class="text-center mb-16 reveal">
                 <span class="text-veloruh-gold uppercase tracking-widest text-sm font-bold mb-4 block">Community</span>
                 <h2 class="font-serif text-3xl md:text-4xl text-veloruh-base mb-6">Worn by You</h2>
@@ -405,9 +415,9 @@
         </section>
 
         <!-- Short Intro Section -->
-         <section class="py-24 bg-white relative z-20">
+         <section class="py-16 md:py-24 bg-white relative z-20">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center reveal">
-                <p class="text-2xl md:text-4xl font-serif text-veloruh-base italic max-w-4xl mx-auto leading-relaxed mb-12">
+                <p class="text-xl md:text-4xl font-serif text-veloruh-base italic max-w-4xl mx-auto leading-relaxed mb-8 md:mb-12">
                     "We design for the moments of quiet confidence. When the fabric feels like a second skin, and the style speaks without shouting."
                 </p>
                 <div class="h-16 w-[1px] bg-veloruh-base/20 mx-auto"></div>
@@ -485,7 +495,6 @@
                     <div class="mb-10">
                         <div class="flex justify-between mb-3">
                             <span class="text-xs uppercase tracking-widest text-veloruh-base font-bold">Select Size</span>
-                            <a href="#" class="text-xs text-gray-400 underline hover:text-veloruh-base">Size Guide</a>
                         </div>
                         <div class="flex space-x-3">
                             <button class="w-12 h-12 border border-gray-300 text-gray-500 hover:border-veloruh-base flex items-center justify-center transition-colors">S</button>
@@ -820,19 +829,19 @@
     <div id="toast">Added to cart successfully!</div>
 
     <!-- Footer (Shared across all pages) -->
-    <footer class="bg-[#2D1B18] text-veloruh-cream/80 pt-16 pb-8 border-t border-white/5 relative z-20">
+    <footer class="bg-[#2D1B18] text-veloruh-cream/80 pt-10 pb-6 md:pt-16 md:pb-8 border-t border-white/5 relative z-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-                <div class="col-span-1 md:col-span-1">
-                    <a href="#" onclick="navigateTo('home')" class="font-serif text-2xl tracking-widest font-bold text-veloruh-cream mb-6 block">VELORUH</a>
-                    <p class="text-xs leading-loose font-light opacity-70">
-                        Designed for the bold soul.<br>
-                        Crafted for the gentle skin.<br>
-                        For Everyone.
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-12 mb-4 md:mb-12 text-center md:text-left">
+                <!-- Logo & Tagline -->
+                <div class="col-span-1">
+                    <a href="#" onclick="navigateTo('home')" class="font-serif text-2xl tracking-widest font-bold text-veloruh-cream mb-2 md:mb-6 block">VELORUH</a>
+                    <p class="text-[10px] md:text-xs leading-relaxed font-light opacity-70">
+                        Designed for the bold soul. Crafted for the gentle skin.
                     </p>
                 </div>
                 
-                <div>
+                <!-- Desktop Columns (Hidden on Mobile) -->
+                <div class="hidden md:block">
                     <h4 class="text-white text-sm uppercase tracking-widest mb-6">Explore</h4>
                     <ul class="space-y-3 text-xs font-light">
                         <li><button onclick="navigateTo('home')" class="hover:text-veloruh-gold transition-colors">Home</button></li>
@@ -841,7 +850,7 @@
                     </ul>
                 </div>
 
-                <div>
+                <div class="hidden md:block">
                     <h4 class="text-white text-sm uppercase tracking-widest mb-6">Support</h4>
                     <ul class="space-y-3 text-xs font-light">
                         <li><a href="#" class="hover:text-veloruh-gold transition-colors">Shipping & Returns</a></li>
@@ -849,7 +858,7 @@
                     </ul>
                 </div>
 
-                <div>
+                <div class="hidden md:block">
                     <h4 class="text-white text-sm uppercase tracking-widest mb-6">Legal</h4>
                     <ul class="space-y-3 text-xs font-light">
                         <li><a href="#" class="hover:text-veloruh-gold transition-colors">Privacy Policy</a></li>
@@ -859,11 +868,18 @@
                 </div>
             </div>
 
-            <div class="border-t border-white/5 pt-8 flex justify-center">
-                <p class="text-xs font-light opacity-50">&copy; 2025 Veloruh. All rights reserved.</p>
+            <!-- Mobile Only Minimal Links -->
+            <div class="md:hidden flex justify-center space-x-6 text-[10px] opacity-60 mb-4 border-t border-white/5 pt-4">
+                 <a href="#">Privacy</a>
+                 <a href="#">Terms</a>
+                 <button onclick="navigateTo('admin-login')">Admin</button>
+            </div>
+
+            <div class="border-t border-white/5 pt-4 md:pt-8 flex justify-center">
+                <p class="text-[10px] md:text-xs font-light opacity-50">&copy; 2025 Veloruh. All rights reserved.</p>
             </div>
         </div>
-<!-- ... (Footer and other sections remain unchanged) ... -->
+    </footer>
 
     <!-- Scripts -->
     <script>
@@ -963,9 +979,16 @@
         function navigateTo(pageId) {
             const pages = document.querySelectorAll('.page-view');
             pages.forEach(page => page.classList.remove('active'));
+
             const selectedPage = document.getElementById('view-' + pageId);
             if (selectedPage) selectedPage.classList.add('active');
             window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Close mobile menu
+            const menu = document.getElementById('mobile-menu');
+            if (menu && !menu.classList.contains('hidden')) {
+                menu.classList.add('hidden');
+            }
 
             if (pageId === 'cart') renderCartPage();
             if (pageId === 'wishlist') renderWishlistPage();
@@ -1332,6 +1355,11 @@
             let time = 0;
             function animate() {
                 requestAnimationFrame(animate);
+                
+                // Optimization: Only render if Home view is active
+                const homeView = document.getElementById('view-home');
+                if (!homeView || !homeView.classList.contains('active')) return;
+
                 time += 0.005;
                 const positions = geometry.attributes.position.array;
                 for (let i = 0; i < count; i++) {
