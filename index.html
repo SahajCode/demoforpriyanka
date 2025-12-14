@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veloruh | Soft on Skin, Bold in Soul</title>
+    <meta name="description" content="A minimalist unisex collection designed for every body.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Montserrat:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Three.js for Fabric Animation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        veloruh: {
+                            base: '#3E2723',     /* Deep Brown */
+                            light: '#6D4C41',    /* Lighter Brown for accents */
+                            cream: '#FAF9F6',    /* Off-white background */
+                            gold: '#C5A059',     /* Muted Gold */
+                            success: '#2E7D32',   /* Green for success messages */
+                            sale: '#D32F2F'      /* Red for discounts */
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Lato"', 'sans-serif'],
+                        price: ['"Montserrat"', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 1s ease-out forwards',
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'bounce-short': 'bounceShort 0.5s ease-in-out 1',
+                        'scroll': 'scroll 40s linear infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        bounceShort: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' }
+                        },
+                        scroll: {
+                            '0%': { transform: 'translateX(0)' },
+                            '100%': { transform: 'translateX(-50%)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF9F6;
+            color: #3E2723;
+            overflow-x: hidden;
+        }
+
+        /* View Switching Logic */
+        .page-view {
+            display: none;
+            min-height: 100vh;
+            padding-top: 80px; 
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .page-view.active {
+            display: block;
+        }
+
+        #view-home {
+            padding-top: 0; 
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF9F6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3E2723;
+            border-radius: 4px;
+        }
+
+        /* Hero Canvas positioning */
+        #fabric-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 0;
+            transition: opacity 1s ease;
+        }
+
+        .glass-nav {
+            background: rgba(250, 249, 246, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(62, 39, 35, 0.1);
+        }
+
+        .nav-link.active {
+            color: #C5A059; /* Gold */
+            font-weight: 600;
+        }
+
+        /* Toast Notification */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #3E2723;
+            color: #FAF9F6;
+            text-align: center;
+            border-radius: 2px;
+            padding: 16px;
+            position: fixed;
+            z-index: 100;
+            right: 30px;
+            bottom: 30px;
+            font-family: 'Lato', sans-serif;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.5s, bottom 0.5s;
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 50px;
+        }
+
+        /* Badge Animation */
+        .badge-anim {
+            animation: bounceShort 0.5s ease-in-out;
+        }
+
+        /* Reveal on Scroll Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Size Selector Radio styling */
+        .size-radio:checked + label {
+            background-color: #3E2723;
+            color: #FAF9F6;
+            border-color: #3E2723;
+        }
+        
+        /* Details Accordion Animation */
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        /* Infinite Scroll Animation */
+        .animate-scroll {
+            animation: scroll 40s linear infinite;
+            width: max-content;
+        }
+        .animate-scroll:hover {
+            animation-play-state: paused;
+        }
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-nav transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="navigateTo('home')">
+                    <span class="font-serif text-3xl tracking-widest font-bold text-veloruh-base">VELORUH</span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <button onclick="navigateTo('home')" class="nav-link text-veloruh-base hover:text-veloruh-gold transition-colors text-sm uppercase tracking-widest">Home</button>
+                    <button onclick="navigateTo('about')" class="nav-link text-veloruh-base hover:text-veloruh-gold transition-colors text-sm uppercase tracking-widest">Our Story</button>
+                    <button onclick="navigateTo('collection')" class="nav-link text-veloruh-base hover:text-veloruh-gold transition-colors text-sm uppercase tracking-widest">Unisex Collection</button>
+                    <button onclick="navigateTo('contact')" class="nav-link text-veloruh-base hover:text-veloruh-gold transition-colors text-sm uppercase tracking-widest">Contact</button>
+                    
+                    <!-- Icons: Wishlist & Cart -->
+                    <div class="flex items-center space-x-6 ml-4">
+                        <button onclick="navigateTo('wishlist')" class="text-veloruh-base hover:text-veloruh-gold relative group">
+                            <i data-lucide="heart" class="w-5 h-5"></i>
+                            <span id="wishlist-dot" class="absolute top-0 right-0 w-2 h-2 bg-veloruh-gold rounded-full hidden"></span>
+                        </button>
+
+                        <button class="text-veloruh-base hover:text-veloruh-gold relative" onclick="navigateTo('cart')">
+                            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                            <span id="cart-count" class="absolute -top-2 -right-2 bg-veloruh-gold text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center opacity-0 transition-opacity">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center space-x-4">
+                     <button onclick="navigateTo('wishlist')" class="text-veloruh-base hover:text-veloruh-gold">
+                        <i data-lucide="heart" class="w-5 h-5"></i>
+                    </button>
+                    <button class="text-veloruh-base hover:text-veloruh-gold relative" onclick="navigateTo('cart')">
+                         <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                         <span id="mobile-cart-count" class="absolute -top-2 -right-2 bg-veloruh-gold text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center opacity-0 transition-opacity">0</span>
+                    </button>
+                    <button id="mobile-menu-btn" class="text-veloruh-base hover:text-veloruh-gold focus:outline-none">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-veloruh-cream border-t border-veloruh-base/10 h-screen absolute w-full z-40">
+            <div class="px-2 pt-8 pb-3 space-y-6 sm:px-3 text-center flex flex-col items-center">
+                <button onclick="navigateTo('home')" class="mobile-link text-veloruh-base hover:text-veloruh-gold uppercase tracking-widest text-lg">Home</button>
+                <button onclick="navigateTo('about')" class="mobile-link text-veloruh-base hover:text-veloruh-gold uppercase tracking-widest text-lg">Our Story</button>
+                <button onclick="navigateTo('collection')" class="mobile-link text-veloruh-base hover:text-veloruh-gold uppercase tracking-widest text-lg">Unisex Collection</button>
+                <button onclick="navigateTo('wishlist')" class="mobile-link text-veloruh-base hover:text-veloruh-gold uppercase tracking-widest text-lg">Wishlist</button>
+                <button onclick="navigateTo('cart')" class="mobile-link text-veloruh-base hover:text-veloruh-gold uppercase tracking-widest text-lg">Cart</button>
+                <button onclick="navigateTo('contact')" class="mobile-link text-veloruh-base hover:text-veloruh-gold uppercase tracking-widest text-lg">Contact</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- PAGE: HOME -->
+    <div id="view-home" class="page-view active">
+        <!-- 1. Hero Section -->
+        <section class="relative h-screen flex items-center justify-center overflow-hidden">
+            <div id="fabric-canvas"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-veloruh-cream/10 via-transparent to-veloruh-cream/90 pointer-events-none z-10"></div>
+            <div class="relative z-20 text-center px-4 max-w-4xl mx-auto mt-16">
+                <h2 class="text-veloruh-base font-serif italic text-xl md:text-2xl mb-4 tracking-wider opacity-0 animate-fade-in-up" style="animation-delay: 0.2s;">Est. 2025</h2>
+                <h1 class="text-veloruh-base font-serif text-5xl md:text-7xl lg:text-8xl font-bold mb-6 tracking-tight leading-tight opacity-0 animate-fade-in-up" style="animation-delay: 0.5s;">
+                    SOFT ON SKIN<br>
+                    <span class="text-veloruh-light italic font-normal">BOLD IN SOUL</span>
+                </h1>
+                <p class="text-veloruh-base/80 text-lg md:text-xl font-light mb-10 max-w-2xl mx-auto opacity-0 animate-fade-in-up" style="animation-delay: 0.8s;">
+                    A minimalist unisex collection designed for every body.
+                </p>
+                <div class="opacity-0 animate-fade-in-up space-x-4" style="animation-delay: 1.1s;">
+                    <button onclick="navigateTo('collection')" class="inline-block border border-veloruh-base bg-veloruh-base text-veloruh-cream px-10 py-4 hover:bg-transparent hover:text-veloruh-base transition-all duration-300 uppercase tracking-widest text-sm font-semibold shadow-lg">
+                        Shop Collection
+                    </button>
+                    <button onclick="navigateTo('about')" class="inline-block border border-veloruh-base px-10 py-4 text-veloruh-base hover:bg-veloruh-base hover:text-veloruh-cream transition-all duration-300 uppercase tracking-widest text-sm font-semibold mt-4 md:mt-0 backdrop-blur-sm bg-white/30">
+                        Our Story
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 2. Best Sellers Section (Moved Up) -->
+        <section class="py-24 bg-white z-20 relative border-t border-veloruh-base/5">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="text-center mb-16 reveal">
+                    <span class="text-veloruh-gold uppercase tracking-widest text-sm font-bold mb-4 block">Customer Favorites</span>
+                    <h2 class="font-serif text-4xl text-veloruh-base">Best Selling</h2>
+                    <div class="h-1 w-20 bg-veloruh-base/10 mx-auto mt-6"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="best-seller-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. The Essence (Features) -->
+        <section class="py-24 bg-veloruh-cream relative z-20">
+            <div class="max-w-7xl mx-auto px-4">
+                 <div class="text-center mb-16 reveal">
+                    <span class="text-veloruh-gold uppercase tracking-widest text-sm font-bold mb-4 block">The Experience</span>
+                    <h2 class="font-serif text-3xl md:text-4xl text-veloruh-base mb-6">Beyond Gender. Pure Comfort.</h2>
+                    <p class="text-veloruh-base/70 font-light max-w-2xl mx-auto">
+                        Clothing that dissolves boundaries. Veloruh is crafted for the human form, focusing on drape, texture, and freedom of movement for everyone.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-16 text-center">
+                    <div class="reveal group">
+                        <div class="w-16 h-16 mx-auto mb-6 border border-veloruh-base rounded-full flex items-center justify-center group-hover:bg-veloruh-base transition-colors duration-500">
+                            <i data-lucide="feather" class="w-6 h-6 text-veloruh-base group-hover:text-veloruh-cream transition-colors duration-500"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl text-veloruh-base mb-4">Ultra Soft</h3>
+                        <p class="text-veloruh-base/60 font-light leading-relaxed">Hand-picked cotton fibers woven with a specialized technique to ensure an airy, cloud-like touch.</p>
+                    </div>
+                    <div class="reveal group" style="transition-delay: 150ms;">
+                        <div class="w-16 h-16 mx-auto mb-6 border border-veloruh-base rounded-full flex items-center justify-center group-hover:bg-veloruh-base transition-colors duration-500">
+                            <i data-lucide="users" class="w-6 h-6 text-veloruh-base group-hover:text-veloruh-cream transition-colors duration-500"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl text-veloruh-base mb-4">Shared Wardrobe</h3>
+                        <p class="text-veloruh-base/60 font-light leading-relaxed">Fluid cuts designed to flatter any silhouette. Wear it your way, regardless of labels.</p>
+                    </div>
+                    <div class="reveal group" style="transition-delay: 300ms;">
+                        <div class="w-16 h-16 mx-auto mb-6 border border-veloruh-base rounded-full flex items-center justify-center group-hover:bg-veloruh-base transition-colors duration-500">
+                            <i data-lucide="watch" class="w-6 h-6 text-veloruh-base group-hover:text-veloruh-cream transition-colors duration-500"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl text-veloruh-base mb-4">Timeless</h3>
+                        <p class="text-veloruh-base/60 font-light leading-relaxed">Beyond seasons and trends. Our silhouettes are crafted to remain relevant for years to come.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. New Arrivals Section -->
+        <section class="py-24 bg-white z-20 relative border-t border-veloruh-base/5">
+             <div class="max-w-7xl mx-auto px-4">
+                <div class="flex justify-between items-end mb-12 reveal">
+                    <div>
+                        <span class="text-veloruh-gold uppercase tracking-widest text-sm font-bold mb-2 block">Latest Collection</span>
+                        <h2 class="font-serif text-4xl text-veloruh-base">New Arrivals</h2>
+                    </div>
+                    <a href="#" onclick="navigateTo('collection')" class="hidden md:inline-flex items-center text-sm uppercase tracking-widest hover:text-veloruh-gold transition-colors text-veloruh-base border-b border-veloruh-base/20 pb-1">
+                        View All <i data-lucide="arrow-right" class="ml-2 w-4 h-4"></i>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6" id="trending-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Scrolling Testimonials Section -->
+        <section class="py-24 bg-veloruh-cream z-20 relative overflow-hidden">
+            <div class="text-center mb-16 reveal">
+                <span class="text-veloruh-gold uppercase tracking-widest text-sm font-bold mb-4 block">Community</span>
+                <h2 class="font-serif text-3xl md:text-4xl text-veloruh-base mb-6">Worn by You</h2>
+            </div>
+            
+            <div class="flex overflow-hidden select-none">
+                <div class="flex animate-scroll whitespace-nowrap py-4">
+                     <!-- Testimonial Item 1 -->
+                    <div class="w-[300px] md:w-[400px] mx-4 flex-shrink-0 bg-white p-6 shadow-sm border border-gray-100 reveal">
+                        <div class="flex items-center mb-4">
+                             <div class="w-12 h-12 rounded-full bg-gray-200 mr-4 flex items-center justify-center text-veloruh-base font-serif font-bold text-lg">A</div>
+                             <div>
+                                 <h4 class="font-serif text-veloruh-base">Aisha K.</h4>
+                                 <div class="flex text-veloruh-gold text-[10px]">
+                                    <i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i>
+                                 </div>
+                             </div>
+                        </div>
+                        <p class="text-sm text-veloruh-base/70 italic whitespace-normal">"The linen tunic is my go-to for every occasion. It breathes so well."</p>
+                    </div>
+                     <!-- Testimonial Item 2 -->
+                     <div class="w-[300px] md:w-[400px] mx-4 flex-shrink-0 bg-white p-6 shadow-sm border border-gray-100 reveal">
+                        <div class="flex items-center mb-4">
+                             <div class="w-12 h-12 rounded-full bg-gray-200 mr-4 flex items-center justify-center text-veloruh-base font-serif font-bold text-lg">R</div>
+                             <div>
+                                 <h4 class="font-serif text-veloruh-base">Rohan S.</h4>
+                                 <div class="flex text-veloruh-gold text-[10px]">
+                                    <i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i>
+                                 </div>
+                             </div>
+                        </div>
+                        <p class="text-sm text-veloruh-base/70 italic whitespace-normal">"Simple, elegant, and fits perfectly. The unisex sizing is spot on."</p>
+                    </div>
+                    <!-- Duplicates for scroll -->
+                    <div class="w-[300px] md:w-[400px] mx-4 flex-shrink-0 bg-white p-6 shadow-sm border border-gray-100 reveal">
+                        <div class="flex items-center mb-4">
+                             <div class="w-12 h-12 rounded-full bg-gray-200 mr-4 flex items-center justify-center text-veloruh-base font-serif font-bold text-lg">P</div>
+                             <div>
+                                 <h4 class="font-serif text-veloruh-base">Priya M.</h4>
+                                 <div class="flex text-veloruh-gold text-[10px]">
+                                    <i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i>
+                                 </div>
+                             </div>
+                        </div>
+                        <p class="text-sm text-veloruh-base/70 italic whitespace-normal">"I drape the signature scarf over everything. It adds instant elegance."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Short Intro Section -->
+         <section class="py-24 bg-white relative z-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center reveal">
+                <p class="text-2xl md:text-4xl font-serif text-veloruh-base italic max-w-4xl mx-auto leading-relaxed mb-12">
+                    "We design for the moments of quiet confidence. When the fabric feels like a second skin, and the style speaks without shouting."
+                </p>
+                <div class="h-16 w-[1px] bg-veloruh-base/20 mx-auto"></div>
+            </div>
+         </section>
+    </div>
+
+    <!-- PAGE: CART -->
+    <div id="view-cart" class="page-view bg-white">
+        <div class="max-w-5xl mx-auto px-4 py-12">
+            <h1 class="font-serif text-4xl text-veloruh-base mb-8">Your Cart</h1>
+            <div id="cart-container">
+                <!-- Cart items injected here -->
+            </div>
+             <!-- Empty State (Hidden by default) -->
+            <div id="cart-empty" class="hidden text-center py-20">
+                <i data-lucide="shopping-bag" class="w-16 h-16 mx-auto text-gray-300 mb-4"></i>
+                <p class="text-xl text-gray-500 font-light mb-8">Your cart is currently empty.</p>
+                <button onclick="navigateTo('collection')" class="border-b border-veloruh-base pb-1 text-veloruh-base hover:text-veloruh-gold transition-colors uppercase tracking-widest text-xs">Continue Shopping</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE: WISHLIST -->
+    <div id="view-wishlist" class="page-view bg-white">
+         <div class="max-w-7xl mx-auto px-4 py-12">
+            <h1 class="font-serif text-4xl text-veloruh-base mb-2">Wishlist</h1>
+            <p class="text-sm text-gray-500 font-light mb-12">Favorites saved for later.</p>
+            
+            <div id="wishlist-container" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                <!-- Wishlist items injected here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="wishlist-empty" class="hidden text-center py-20 col-span-full">
+                <i data-lucide="heart" class="w-16 h-16 mx-auto text-gray-300 mb-4"></i>
+                <p class="text-xl text-gray-500 font-light mb-8">Your wishlist is empty.</p>
+                <button onclick="navigateTo('collection')" class="border-b border-veloruh-base pb-1 text-veloruh-base hover:text-veloruh-gold transition-colors uppercase tracking-widest text-xs">Browse Collection</button>
+            </div>
+         </div>
+    </div>
+
+    <!-- PAGE: PRODUCT DETAIL -->
+    <div id="view-product-detail" class="page-view bg-white">
+        <div class="max-w-7xl mx-auto px-4 py-12">
+            <button onclick="navigateTo('collection')" class="mb-8 flex items-center text-sm text-veloruh-base hover:text-veloruh-gold transition-colors">
+                <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i> Back to Collection
+            </button>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-16">
+                <!-- Image -->
+                <div class="relative bg-gray-100 aspect-[3/4]">
+                    <img id="p-image-main" src="" class="w-full h-full object-cover shadow-xl">
+                    <button id="p-wishlist-btn" class="absolute top-4 right-4 bg-white/80 p-2 rounded-full hover:bg-white transition-colors z-20">
+                         <i data-lucide="heart" class="w-6 h-6 text-veloruh-base"></i>
+                    </button>
+                </div>
+                
+                <!-- Info -->
+                <div class="flex flex-col">
+                    <h1 id="p-title" class="font-serif text-4xl md:text-5xl text-veloruh-base mb-3"></h1>
+                    
+                    <!-- Pricing Container (Flex) -->
+                    <div class="flex items-center space-x-3 mb-6">
+                        <p id="p-original-price" class="text-lg text-gray-400 font-sans line-through"></p>
+                        <p id="p-price" class="text-3xl text-veloruh-base font-price font-bold"></p>
+                        <span id="p-discount" class="text-sm font-bold text-veloruh-sale bg-red-50 px-2 py-1 rounded"></span>
+                    </div>
+                    
+                    <div class="mb-10">
+                        <p id="p-description" class="text-veloruh-base/80 font-light leading-relaxed text-lg"></p>
+                    </div>
+
+                    <!-- Size Selector -->
+                    <div class="mb-10">
+                        <div class="flex justify-between mb-3">
+                            <span class="text-xs uppercase tracking-widest text-veloruh-base font-bold">Select Size</span>
+                            <a href="#" class="text-xs text-gray-400 underline hover:text-veloruh-base">Size Guide</a>
+                        </div>
+                        <div class="flex space-x-3">
+                            <button class="w-12 h-12 border border-gray-300 text-gray-500 hover:border-veloruh-base flex items-center justify-center transition-colors">S</button>
+                            <button class="w-12 h-12 border border-gray-300 text-gray-500 hover:border-veloruh-base flex items-center justify-center transition-colors">M</button>
+                            <button class="w-12 h-12 border border-gray-300 text-gray-500 hover:border-veloruh-base flex items-center justify-center transition-colors">L</button>
+                            <button class="w-12 h-12 border border-gray-300 text-gray-500 hover:border-veloruh-base flex items-center justify-center transition-colors">XL</button>
+                        </div>
+                    </div>
+
+                    <button id="p-add-btn" class="w-full bg-veloruh-base text-veloruh-cream py-5 uppercase tracking-widest text-sm hover:bg-veloruh-light transition-colors mb-12 shadow-lg">Add to Cart</button>
+
+                    <!-- Details Accordion -->
+                    <div class="border-t border-gray-200">
+                        <details class="group py-5 border-b border-gray-200 cursor-pointer">
+                            <summary class="flex justify-between items-center font-serif text-lg text-veloruh-base">
+                                Additional Information
+                                <span class="transition-transform group-open:rotate-180"><i data-lucide="chevron-down" class="w-4 h-4"></i></span>
+                            </summary>
+                            <div class="text-veloruh-base/70 font-light mt-4 text-sm leading-relaxed">
+                                <p><strong>Composition:</strong> 100% Organic Long-Staple Cotton.</p>
+                                <p class="mt-2"><strong>Origin:</strong> Ethically woven in India.</p>
+                                <p class="mt-2"><strong>Care:</strong> Machine wash cold, hang dry for longevity.</p>
+                            </div>
+                        </details>
+                        
+                        <details class="group py-5 border-b border-gray-200 cursor-pointer" open>
+                            <summary class="flex justify-between items-center font-serif text-lg text-veloruh-base">
+                                Reviews
+                                <span class="transition-transform group-open:rotate-180"><i data-lucide="chevron-down" class="w-4 h-4"></i></span>
+                            </summary>
+                            <div class="text-veloruh-base/70 font-light mt-4 text-sm space-y-6">
+                                <div>
+                                    <div class="flex items-center mb-1">
+                                        <span class="font-bold text-veloruh-base mr-2">Anjali K.</span>
+                                        <div class="flex text-veloruh-gold text-[10px]">
+                                            <i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i>
+                                        </div>
+                                    </div>
+                                    <p>"Absolutely stunning quality. The fabric breathes so well in the heat."</p>
+                                </div>
+                                <div>
+                                    <div class="flex items-center mb-1">
+                                        <span class="font-bold text-veloruh-base mr-2">Rahul M.</span>
+                                        <div class="flex text-veloruh-gold text-[10px]">
+                                            <i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i><i data-lucide="star" class="w-3 h-3 fill-current"></i>
+                                        </div>
+                                    </div>
+                                    <p>"I share this with my partner. The unisex fit is actually perfect."</p>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RECOMMENDATIONS SECTION -->
+            <div class="mt-24 border-t border-gray-100 pt-16">
+                <h3 class="font-serif text-3xl text-veloruh-base mb-8 text-center">You May Also Like</h3>
+                <div id="p-recommendations" class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE: OUR STORY -->
+    <div id="view-about" class="page-view bg-[#F2F0EB]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-24">
+            <div class="text-center mb-16 animate-fade-in-up">
+                <span class="text-veloruh-base/60 uppercase tracking-widest text-xs mb-4 block">Since 2025</span>
+                <h1 class="font-serif text-5xl md:text-7xl text-veloruh-base mb-6">Our Story</h1>
+                <div class="w-24 h-1 bg-veloruh-gold mx-auto"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-start mb-24 animate-fade-in-up">
+                <!-- Image Side -->
+                <div class="relative">
+                     <img src="https://i.postimg.cc/KvyM5hZs/Screenshot_20251203_105005.png" alt="Priyanka Pepaklayala" class="w-full h-auto object-cover shadow-xl rounded-sm">
+                     <div class="absolute -bottom-6 -right-6 w-24 h-24 bg-veloruh-base/5 -z-10 rounded-full"></div>
+                     <div class="absolute -top-6 -left-6 w-32 h-32 border border-veloruh-base/10 -z-10 rounded-full"></div>
+                </div>
+
+                <!-- Text Side -->
+                <div class="text-left">
+                    <h2 class="font-serif text-3xl text-veloruh-base mb-2">Meet the Designer</h2>
+                    <h3 class="font-sans text-xl text-veloruh-gold uppercase tracking-widest mb-8">Priyanka Pepaklayala</h3>
+                    
+                    <div class="text-veloruh-base/80 font-light text-lg leading-relaxed space-y-6">
+                        <p>
+                            Priyanka’s story doesn’t start with a big announcement. It starts with a feeling.
+                        </p>
+                        <p>
+                            A quiet kind of love—towards cotton. The kind that comes from noticing how it breathes, how it sits softly on the skin, how it feels like comfort you can carry all day. While life kept moving fast, cotton felt like a pause. Like home. Like something real.
+                        </p>
+                        <p>
+                            And that love didn’t stay small.
+                        </p>
+                        <p>
+                            Slowly, it began turning into questions in her heart: What if clothing could feel like care? What if comfort could still look beautiful? What if softness could be someone’s confidence? She didn’t want to create “just outfits.” She wanted to create a feeling people could wear—light, easy, and honest.
+                        </p>
+                        <p>
+                            That’s how VELORUH was born.
+                        </p>
+                        <p>
+                            Not from trends, not from pressure—just pure emotion. A brand built on her belief that the simplest things are often the most meaningful. Every piece is her way of saying: you deserve to feel comfortable, you deserve to feel seen, and you don’t have to choose between elegance and ease.
+                        </p>
+                        <p>
+                            Today, she’s still the same Priyanka—soft-hearted, detail-obsessed, full of warmth. But now her love has a name, a voice, and a purpose.
+                        </p>
+                        <p class="font-serif italic text-veloruh-base text-xl mt-8">
+                            "VELORUH isn’t just a brand she started. It’s the part of her that chose tenderness… and turned it into something the world can feel."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE: COLLECTION (WORDPRESS LOOP) -->
+    <div id="view-collection" class="page-view bg-veloruh-cream">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-24">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 animate-fade-in-up">
+                <div>
+                    <span class="text-veloruh-gold uppercase tracking-widest text-sm font-bold mb-2 block">Autumn / Winter '25</span>
+                    <h1 class="font-serif text-5xl text-veloruh-base">Unisex Collection</h1>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-fade-in-up" style="animation-delay: 0.2s;" id="collection-grid">
+                <!-- Products injected by JS -->
+            </div>
+        </div>
+    </div>
+
+     <!-- PAGE: CONTACT (UPDATED NEAT SUPPORT SECTION) -->
+    <div id="view-contact" class="page-view bg-veloruh-base text-veloruh-cream">
+        <div class="min-h-screen flex items-center justify-center relative overflow-hidden">
+             <!-- Decorative Circles -->
+            <div class="absolute top-20 right-20 w-96 h-96 border border-veloruh-cream/5 rounded-full animate-pulse" style="animation-duration: 4s;"></div>
+            <div class="absolute bottom-20 left-20 w-64 h-64 border border-veloruh-cream/5 rounded-full animate-pulse" style="animation-duration: 6s;"></div>
+            
+            <div class="max-w-6xl w-full mx-auto px-4 relative z-10 py-24">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
+                    
+                    <!-- Support Info Section -->
+                    <div class="space-y-12 reveal">
+                        <div>
+                            <span class="text-veloruh-gold uppercase tracking-widest text-xs font-bold mb-4 block">Customer Care</span>
+                            <h2 class="font-serif text-4xl md:text-5xl mb-6">Here to Help</h2>
+                            <p class="font-light text-veloruh-cream/70 text-lg leading-relaxed">
+                                Whether you have a question about sizing, materials, or shipping, our team is ready to assist you.
+                            </p>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div class="flex items-start">
+                                <div class="bg-veloruh-cream/10 p-3 rounded-full mr-4">
+                                    <i data-lucide="mail" class="w-6 h-6 text-veloruh-gold"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-serif text-xl mb-1">Email Us</h4>
+                                    <p class="font-light text-sm text-veloruh-cream/60">hello@veloruh.com</p>
+                                    <p class="font-light text-sm text-veloruh-cream/60">support@veloruh.com</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start">
+                                <div class="bg-veloruh-cream/10 p-3 rounded-full mr-4">
+                                    <i data-lucide="map-pin" class="w-6 h-6 text-veloruh-gold"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-serif text-xl mb-1">Visit Studio</h4>
+                                    <p class="font-light text-sm text-veloruh-cream/60">123 Fashion Avenue, Suite 400</p>
+                                    <p class="font-light text-sm text-veloruh-cream/60">Hyderabad, Telangana 500033</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-veloruh-cream/10 pt-8">
+                            <h5 class="text-veloruh-gold uppercase tracking-widest text-xs font-bold mb-2">Support Hours</h5>
+                            <p class="font-light text-sm text-veloruh-cream/60">Monday - Friday: 9am - 6pm IST</p>
+                            <p class="font-light text-sm text-veloruh-cream/60">Weekend: Closed</p>
+                        </div>
+                    </div>
+
+                    <!-- Contact Form -->
+                    <div class="bg-veloruh-cream/5 p-8 md:p-12 backdrop-blur-sm shadow-2xl rounded-sm reveal transition-delay-200">
+                        <h3 class="font-serif text-2xl mb-8">Send a Message</h3>
+                        <form class="space-y-8">
+                            <div class="relative">
+                                <input type="text" class="w-full bg-transparent border-b border-veloruh-cream/30 py-3 text-veloruh-cream focus:outline-none focus:border-veloruh-gold transition-colors font-light placeholder-veloruh-cream/30" placeholder="Your Name">
+                            </div>
+                            <div class="relative">
+                                <input type="email" class="w-full bg-transparent border-b border-veloruh-cream/30 py-3 text-veloruh-cream focus:outline-none focus:border-veloruh-gold transition-colors font-light placeholder-veloruh-cream/30" placeholder="Email Address">
+                            </div>
+                            <div class="relative">
+                                <textarea rows="4" class="w-full bg-transparent border-b border-veloruh-cream/30 py-3 text-veloruh-cream focus:outline-none focus:border-veloruh-gold transition-colors font-light resize-none placeholder-veloruh-cream/30" placeholder="How can we help?"></textarea>
+                            </div>
+                            <button type="button" onclick="alert('Thank you for your message. We will respond shortly.')" class="w-full bg-veloruh-cream text-veloruh-base py-4 hover:bg-white transition-all duration-300 uppercase tracking-widest text-xs font-semibold mt-4">
+                                Send Message
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE: ADMIN LOGIN -->
+    <div id="view-admin-login" class="page-view bg-stone-100">
+        <div class="min-h-screen flex items-center justify-center px-4">
+            <div class="bg-white p-8 md:p-12 shadow-xl w-full max-w-md animate-fade-in-up">
+                <div class="text-center mb-8">
+                    <h2 class="font-serif text-3xl text-veloruh-base mb-2">Arvind's Dashboard</h2>
+                    <p class="text-gray-500 text-sm">Please sign in to continue</p>
+                </div>
+
+                <!-- Step 1: Credentials -->
+                <div id="admin-step-1">
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Email</label>
+                            <input type="email" value="arvind@veloruh.com" class="w-full bg-gray-50 border border-gray-200 p-3 text-veloruh-base focus:outline-none focus:border-veloruh-base transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Password</label>
+                            <input type="password" value="********" class="w-full bg-gray-50 border border-gray-200 p-3 text-veloruh-base focus:outline-none focus:border-veloruh-base transition-colors">
+                        </div>
+                        <button onclick="showAuthStep()" class="w-full bg-veloruh-base text-white py-4 hover:bg-veloruh-light transition-all duration-300 uppercase tracking-widest text-xs font-semibold">
+                            Next
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Google Authenticator -->
+                <div id="admin-step-2" class="hidden">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i data-lucide="shield-check" class="w-8 h-8 text-veloruh-gold"></i>
+                        </div>
+                        <h3 class="text-veloruh-base font-bold">Two-Factor Authentication</h3>
+                        <p class="text-gray-500 text-xs mt-2">Open Google Authenticator and enter the code for <strong>Arvind Admin</strong></p>
+                    </div>
+                    <div class="space-y-6">
+                        <div>
+                            <input type="text" id="auth-code" placeholder="000 000" maxlength="6" class="w-full text-center text-2xl tracking-[0.5em] font-mono bg-gray-50 border border-gray-200 p-4 text-veloruh-base focus:outline-none focus:border-veloruh-gold transition-colors rounded">
+                        </div>
+                        <button onclick="verifyAuth()" class="w-full bg-veloruh-base text-white py-4 hover:bg-veloruh-light transition-all duration-300 uppercase tracking-widest text-xs font-semibold">
+                            Verify & Login
+                        </button>
+                        <button onclick="backToLogin()" class="w-full text-gray-400 text-xs hover:text-veloruh-base underline">Back</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE: ADMIN DASHBOARD -->
+    <div id="view-admin-dashboard" class="page-view bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h1 class="font-serif text-3xl text-veloruh-base">Dashboard</h1>
+                    <p class="text-gray-500 text-sm mt-1">Welcome back, Arvind.</p>
+                </div>
+                <button onclick="navigateTo('home')" class="text-sm text-red-800 hover:text-red-600">Logout</button>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+                <div class="bg-white p-6 shadow-sm border-l-4 border-veloruh-base">
+                    <p class="text-xs uppercase text-gray-400 tracking-widest">Total Sales</p>
+                    <p class="text-2xl font-serif text-veloruh-base mt-2">$12,450</p>
+                </div>
+                <div class="bg-white p-6 shadow-sm border-l-4 border-veloruh-gold">
+                    <p class="text-xs uppercase text-gray-400 tracking-widest">Active Orders</p>
+                    <p class="text-2xl font-serif text-veloruh-base mt-2">14</p>
+                </div>
+                <div class="bg-white p-6 shadow-sm border-l-4 border-green-600">
+                    <p class="text-xs uppercase text-gray-400 tracking-widest">Inventory Status</p>
+                    <p class="text-2xl font-serif text-veloruh-base mt-2">Healthy</p>
+                </div>
+                <div class="bg-white p-6 shadow-sm border-l-4 border-blue-600">
+                    <p class="text-xs uppercase text-gray-400 tracking-widest">Visitors (Today)</p>
+                    <p class="text-2xl font-serif text-veloruh-base mt-2">842</p>
+                </div>
+            </div>
+
+            <!-- Recent Orders Table -->
+            <div class="bg-white shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-100">
+                    <h3 class="font-bold text-gray-700">Recent Orders</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">#ORD-001</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Sarah Jenkins</td>
+                                <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Shipped</span></td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">$120.00</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">#ORD-002</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Michael Ross</td>
+                                <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Processing</span></td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">$89.00</td>
+                            </tr>
+                             <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">#ORD-003</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Priyanka P.</td>
+                                <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Pending</span></td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">$245.00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Element -->
+    <div id="toast">Added to cart successfully!</div>
+
+    <!-- Footer (Shared across all pages) -->
+    <footer class="bg-[#2D1B18] text-veloruh-cream/80 pt-16 pb-8 border-t border-white/5 relative z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-1">
+                    <a href="#" onclick="navigateTo('home')" class="font-serif text-2xl tracking-widest font-bold text-veloruh-cream mb-6 block">VELORUH</a>
+                    <p class="text-xs leading-loose font-light opacity-70">
+                        Designed for the bold soul.<br>
+                        Crafted for the gentle skin.<br>
+                        For Everyone.
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="text-white text-sm uppercase tracking-widest mb-6">Explore</h4>
+                    <ul class="space-y-3 text-xs font-light">
+                        <li><button onclick="navigateTo('home')" class="hover:text-veloruh-gold transition-colors">Home</button></li>
+                        <li><button onclick="navigateTo('about')" class="hover:text-veloruh-gold transition-colors">Our Story</button></li>
+                        <li><button onclick="navigateTo('collection')" class="hover:text-veloruh-gold transition-colors">Unisex Collection</button></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white text-sm uppercase tracking-widest mb-6">Support</h4>
+                    <ul class="space-y-3 text-xs font-light">
+                        <li><a href="#" class="hover:text-veloruh-gold transition-colors">Shipping & Returns</a></li>
+                        <li><a href="#" class="hover:text-veloruh-gold transition-colors">Size Guide</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white text-sm uppercase tracking-widest mb-6">Legal</h4>
+                    <ul class="space-y-3 text-xs font-light">
+                        <li><a href="#" class="hover:text-veloruh-gold transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-veloruh-gold transition-colors">Terms of Service</a></li>
+                        <li><button onclick="navigateTo('admin-login')" class="text-veloruh-gold/50 hover:text-veloruh-gold transition-colors">Admin Login</button></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-white/5 pt-8 flex justify-center">
+                <p class="text-xs font-light opacity-50">&copy; 2025 Veloruh. All rights reserved.</p>
+            </div>
+        </div>
+<!-- ... (Footer and other sections remain unchanged) ... -->
+
+    <!-- Scripts -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // STATE MANAGEMENT
+        let cart = [];
+        let wishlist = [];
+
+        // Product Data (Mocking Database)
+        const products = [
+            { 
+                id: 1, 
+                title: 'Handloom Cotton Saree', 
+                price: 4500, 
+                originalPrice: 6000, 
+                img: 'https://i.postimg.cc/BnZ53fPx/Embracing-the-minimalism-in-our-Mul-Cotton-Sarees-Adding-one-more-colour-to-our-Pure-Essence-Pl.jpg', 
+                desc: 'A lightweight, breathable handloom cotton saree woven by artisans. Perfect for all-day comfort with a touch of traditional elegance.', 
+                category: 'best-seller' 
+            },
+            { 
+                id: 2, 
+                title: 'Timeless Black Unisex Tee', 
+                price: 1500, 
+                originalPrice: 2000, 
+                img: 'https://i.postimg.cc/7ZP14rJn/Half-sleeves-Full-impact-Veloruh-s-unisex-essential-in-timeless-black-Veloruh-Unisex-Style-Bl.jpg', 
+                desc: 'Half sleeves, full impact. The essential black tee, crafted from 100% premium organic cotton. Soft-washed for immediate comfort and a relaxed fit.', 
+                category: 'best-seller' 
+            },
+            { 
+                id: 3, 
+                title: 'Mulcotton Magic Shirt', 
+                price: 2800, 
+                originalPrice: 3500, 
+                img: 'https://i.postimg.cc/0y5Gv1Kc/Plain-shirts-need-not-be-boring-when-they-re-mulcotton-magic-Light-breezy-and-effortlessly-st.jpg', 
+                desc: 'Plain shirts need not be boring. An airy, breathable mulcotton shirt that keeps you cool. Light, breezy, and effortlessly stylish.', 
+                category: 'best-seller' 
+            },
+            { 
+                id: 4, 
+                title: 'Mustard Mul Cotton Shirt', 
+                price: 3200, 
+                originalPrice: 4000, 
+                img: 'https://i.postimg.cc/SxQL4bY6/A-simplistic-print-An-elegant-earthy-mustard-hue-Designed-for-all-this-unisex-mul-cotton-shi.jpg', 
+                desc: 'A simplistic print with an elegant earthy mustard hue. Designed for all, this unisex mul cotton shirt floats on the skin.', 
+                category: 'trending' 
+            },
+            { 
+                id: 5, 
+                title: 'Olive Green Relaxed Shirt', 
+                price: 2500, 
+                originalPrice: 3200, 
+                img: 'https://i.postimg.cc/bwY0PfS1/Earthy-Effortless-Everyday-Introducing-our-relaxed-fit-Olive-Green-Unisex-Shirt-where-comfor.jpg', 
+                desc: 'Earthy, effortless, everyday. Introducing our relaxed fit Olive Green Unisex Shirt where comfort meets minimal style.', 
+                category: 'trending' 
+            },
+            { 
+                id: 6, 
+                title: 'Viha Kosha Wrap', 
+                price: 4200, 
+                originalPrice: 5800, 
+                img: 'https://i.postimg.cc/y86hKC3n/Wrap-yourself-in-the-beauty-of-culture-and-sophistication-Introducing-Viha-Kosha-your-ultimate.jpg', 
+                desc: 'Wrap yourself in the beauty of culture and sophistication. Your ultimate accessory for elegance without the heat.', 
+                category: 'trending' 
+            },
+            { 
+                id: 7, 
+                title: 'Breezy Mul Cotton Shirt', 
+                price: 2900, 
+                originalPrice: 3600, 
+                img: 'https://i.postimg.cc/sgfPzCGm/Plain-shirts-need-not-be-boring-when-they-re-mulcotton-magic-Light-breezy-and-effortlessly-st-(1).jpg', 
+                desc: 'Another variant of our classic mulcotton magic. Durable yet soft, designed for those who appreciate the finer details of simplicity.', 
+                category: 'trending' 
+            },
+            { 
+                id: 8, 
+                title: 'Organic Cotton Tunic', 
+                price: 3800, 
+                originalPrice: 4800, 
+                img: 'https://i.postimg.cc/3xrjhQ0p/503915030-1045928313777864-7164786993945415145-n.jpg', 
+                desc: 'A long, flowing tunic made from pure organic cotton. Embodying simplicity, this piece is a staple for a mindful wardrobe.', 
+                category: 'collection' 
+            }
+        ];
+
+        // Mobile Menu Toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        if(btn) {
+            btn.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+            });
+        }
+
+        // Navigation Logic
+        function navigateTo(pageId) {
+            const pages = document.querySelectorAll('.page-view');
+            pages.forEach(page => page.classList.remove('active'));
+            const selectedPage = document.getElementById('view-' + pageId);
+            if (selectedPage) selectedPage.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (pageId === 'cart') renderCartPage();
+            if (pageId === 'wishlist') renderWishlistPage();
+        }
+
+        // --- CART FUNCTIONALITY ---
+        function addToCart(event, productId) {
+            event.stopPropagation();
+            const product = products.find(p => p.id === productId);
+            if(!product) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+            if(existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            updateCartCount();
+            showToast(`Added "${product.title}" to cart`);
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            renderCartPage();
+            updateCartCount();
+        }
+
+        function updateCartQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if(item) {
+                item.quantity += change;
+                if(item.quantity <= 0) removeFromCart(productId);
+                else renderCartPage();
+            }
+        }
+
+        function updateCartCount() {
+            const count = cart.reduce((acc, item) => acc + item.quantity, 0);
+            const desktopCount = document.getElementById('cart-count');
+            const mobileCount = document.getElementById('mobile-cart-count');
+            
+            if(desktopCount) {
+                desktopCount.innerText = count;
+                desktopCount.classList.remove('opacity-0');
+                desktopCount.classList.add('badge-anim');
+            }
+            if(mobileCount) {
+                mobileCount.innerText = count;
+                mobileCount.classList.remove('opacity-0');
+                mobileCount.classList.add('badge-anim');
+            }
+            setTimeout(() => {
+                if(desktopCount) desktopCount.classList.remove('badge-anim');
+                if(mobileCount) mobileCount.classList.remove('badge-anim');
+            }, 500);
+        }
+
+        function renderCartPage() {
+            const container = document.getElementById('cart-container');
+            const emptyState = document.getElementById('cart-empty');
+            
+            if(cart.length === 0) {
+                container.innerHTML = '';
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.classList.remove('hidden');
+            
+            let total = 0;
+            let itemsHtml = cart.map(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                return `
+                    <div class="flex items-center justify-between border-b border-gray-100 py-6">
+                        <div class="flex items-center">
+                            <img src="${item.img}" class="w-20 h-24 object-cover mr-6">
+                            <div>
+                                <h4 class="font-serif text-lg text-veloruh-base">${item.title}</h4>
+                                <p class="text-sm text-gray-500">₹${item.price.toLocaleString()}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-6">
+                            <div class="flex items-center border border-gray-200">
+                                <button onclick="updateCartQuantity(${item.id}, -1)" class="px-3 py-1 text-gray-500 hover:bg-gray-50">-</button>
+                                <span class="px-3 py-1 text-sm font-bold text-veloruh-base">${item.quantity}</span>
+                                <button onclick="updateCartQuantity(${item.id}, 1)" class="px-3 py-1 text-gray-500 hover:bg-gray-50">+</button>
+                            </div>
+                            <p class="font-price font-bold text-lg text-veloruh-base">₹${itemTotal.toLocaleString()}</p>
+                            <button onclick="removeFromCart(${item.id})" class="text-gray-400 hover:text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const summaryHtml = `
+                <div class="flex justify-end mt-8">
+                    <div class="w-full md:w-1/3 bg-gray-50 p-6">
+                        <div class="flex justify-between mb-4">
+                            <span class="text-sm text-gray-600">Subtotal</span>
+                            <span class="font-bold text-veloruh-base">₹${total.toLocaleString()}</span>
+                        </div>
+                         <div class="flex justify-between mb-6 border-b border-gray-200 pb-4">
+                            <span class="text-sm text-gray-600">Shipping</span>
+                            <span class="text-sm text-green-600">Free</span>
+                        </div>
+                        <div class="flex justify-between mb-8">
+                            <span class="font-serif text-xl text-veloruh-base">Total</span>
+                            <span class="font-price font-bold text-xl text-veloruh-base">₹${total.toLocaleString()}</span>
+                        </div>
+                        <button class="w-full bg-veloruh-base text-veloruh-cream py-4 uppercase tracking-widest text-xs hover:bg-veloruh-light transition-colors">Checkout</button>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = itemsHtml + summaryHtml;
+            lucide.createIcons();
+        }
+
+        // --- WISHLIST FUNCTIONALITY ---
+        function toggleWishlist(event, productId) {
+            event.stopPropagation();
+            const index = wishlist.findIndex(id => id === productId);
+            if(index > -1) {
+                wishlist.splice(index, 1);
+                showToast("Removed from Wishlist");
+            } else {
+                wishlist.push(productId);
+                showToast("Added to Wishlist");
+            }
+            // Update UI on cards if visible
+            const btn = event.currentTarget;
+            const icon = btn.querySelector('svg');
+            if(wishlist.includes(productId)) {
+                icon.style.fill = "#C5A059"; 
+                icon.style.color = "#C5A059"; 
+            } else {
+                icon.style.fill = "none";
+                icon.style.color = "currentColor";
+            }
+        }
+
+        function renderWishlistPage() {
+            const container = document.getElementById('wishlist-container');
+            const emptyState = document.getElementById('wishlist-empty');
+            
+            if(wishlist.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            
+            const wishlistProducts = products.filter(p => wishlist.includes(p.id));
+            container.innerHTML = wishlistProducts.map(p => {
+                 const percentageOff = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
+                 return `
+                    <div class="group relative">
+                        <div class="relative overflow-hidden bg-gray-100 aspect-[3/4] mb-4 cursor-pointer" onclick="openProduct(${p.id})">
+                             <img src="${p.img}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                             <button onclick="toggleWishlist(event, ${p.id}); renderWishlistPage()" class="absolute top-2 right-2 p-2 bg-white/80 rounded-full z-10">
+                                <i data-lucide="trash-2" class="w-4 h-4 text-red-500"></i>
+                             </button>
+                        </div>
+                        <div class="text-center">
+                            <h3 class="font-serif text-lg text-veloruh-base">${p.title}</h3>
+                            <div class="flex justify-center items-center space-x-2 mb-3">
+                                <span class="font-price font-bold text-lg text-veloruh-base">₹${p.price.toLocaleString()}</span>
+                            </div>
+                            <button onclick="addToCart(event, ${p.id})" class="w-full border border-veloruh-base bg-transparent text-veloruh-base py-3 uppercase tracking-widest text-xs hover:bg-veloruh-base hover:text-veloruh-cream transition-colors">Add to Cart</button>
+                        </div>
+                    </div>
+                 `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // --- PRODUCT PAGE LOGIC ---
+        function openProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const percentageOff = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+
+            document.getElementById('p-image-main').src = product.img;
+            document.getElementById('p-title').innerText = product.title;
+            document.getElementById('p-price').innerText = `₹${product.price.toLocaleString()}`;
+            document.getElementById('p-original-price').innerText = `₹${product.originalPrice.toLocaleString()}`;
+            document.getElementById('p-discount').innerText = `${percentageOff}% OFF`;
+            document.getElementById('p-description').innerText = product.desc;
+            
+            // Wishlist toggle on product page
+            const wishBtn = document.getElementById('p-wishlist-btn');
+            wishBtn.onclick = (e) => toggleWishlist(e, productId);
+            
+            // Update Add to Cart button
+            const addBtn = document.getElementById('p-add-btn');
+            addBtn.onclick = (e) => addToCart(e, product.id);
+            
+            // --- POPULATE RECOMMENDATIONS ---
+            const recommendationsContainer = document.getElementById('p-recommendations');
+            if (recommendationsContainer) {
+                // Filter out current product, shuffle, and take 4
+                const otherProducts = products.filter(p => p.id !== productId);
+                const shuffled = otherProducts.sort(() => 0.5 - Math.random());
+                const selected = shuffled.slice(0, 4);
+
+                recommendationsContainer.innerHTML = selected.map(p => {
+                     const pOff = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
+                     return `
+                        <div class="group cursor-pointer">
+                            <div class="relative overflow-hidden bg-gray-100 aspect-[3/4] mb-3" onclick="openProduct(${p.id})">
+                                 <img src="${p.img}" alt="${p.title}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            </div>
+                            <div class="text-center">
+                                <h4 class="font-serif text-base text-veloruh-base cursor-pointer hover:text-veloruh-gold transition-colors" onclick="openProduct(${p.id})">${p.title}</h4>
+                                <div class="flex justify-center items-center space-x-2 mb-2">
+                                     <span class="text-xs text-gray-400 font-sans line-through">₹${p.originalPrice.toLocaleString()}</span>
+                                     <span class="font-price font-bold text-sm text-veloruh-base">₹${p.price.toLocaleString()}</span>
+                                     <span class="text-[9px] font-bold text-veloruh-sale bg-red-50 px-1 rounded">${pOff}% OFF</span>
+                                </div>
+                                <button onclick="addToCart(event, ${p.id})" class="w-full border border-veloruh-base bg-transparent text-veloruh-base py-2 uppercase tracking-widest text-[10px] hover:bg-veloruh-base hover:text-veloruh-cream transition-colors duration-300">Add to Cart</button>
+                            </div>
+                        </div>
+                     `;
+                }).join('');
+            }
+
+            navigateTo('product-detail');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            if(toast) {
+                toast.innerText = message;
+                toast.className = "show";
+                setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+            }
+        }
+
+        // Initial Renders
+        function renderGrids() {
+            const collectionGrid = document.getElementById('collection-grid');
+            const bestSellerGrid = document.getElementById('best-seller-grid');
+            const trendingGrid = document.getElementById('trending-grid');
+
+            products.forEach(p => {
+                const percentageOff = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
+                
+                const heartClass = wishlist.includes(p.id) ? 'fill-[#C5A059] text-[#C5A059]' : '';
+
+                const card = `
+                    <div class="group reveal relative">
+                        <div class="relative overflow-hidden bg-gray-100 aspect-[3/4] mb-4 cursor-pointer" onclick="openProduct(${p.id})">
+                             <img src="${p.img}" alt="${p.title}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                             <!-- HEART BUTTON ON CARD -->
+                             <button onclick="toggleWishlist(event, ${p.id})" class="absolute top-2 right-2 p-2 rounded-full z-10 text-white hover:text-veloruh-gold transition-colors">
+                                <i data-lucide="heart" class="w-5 h-5 ${heartClass}"></i>
+                             </button>
+                        </div>
+                        <div class="text-center">
+                            <h3 class="font-serif text-lg text-veloruh-base cursor-pointer" onclick="openProduct(${p.id})">${p.title}</h3>
+                            <p class="text-xs text-veloruh-base/60 uppercase tracking-widest mt-1 mb-2">Unisex Fit</p>
+                            <div class="flex justify-center items-center space-x-2 mb-3">
+                                <span class="text-sm text-gray-400 font-sans line-through">₹${p.originalPrice.toLocaleString()}</span>
+                                <span class="font-price font-bold text-lg text-veloruh-base">₹${p.price.toLocaleString()}</span>
+                                <span class="text-[10px] font-bold text-veloruh-sale bg-red-50 px-1 py-0.5 rounded">${percentageOff}% OFF</span>
+                            </div>
+                            <button onclick="addToCart(event, ${p.id})" class="w-full border border-veloruh-base bg-transparent text-veloruh-base py-3 uppercase tracking-widest text-xs hover:bg-veloruh-base hover:text-veloruh-cream transition-colors duration-300">Add to Cart</button>
+                        </div>
+                    </div>
+                `;
+                
+                if (collectionGrid) collectionGrid.insertAdjacentHTML('beforeend', card);
+                if (p.category === 'best-seller' && bestSellerGrid) bestSellerGrid.insertAdjacentHTML('beforeend', card);
+                
+                // Different layout for trending
+                if (p.category === 'trending' && trendingGrid) {
+                     const trendCard = `
+                        <div class="group reveal relative">
+                            <div class="relative overflow-hidden bg-gray-200 aspect-[4/5] mb-3 cursor-pointer" onclick="openProduct(${p.id})">
+                                <img src="${p.img}" alt="${p.title}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                 <button onclick="toggleWishlist(event, ${p.id})" class="absolute top-2 right-2 p-2 rounded-full z-10 text-white hover:text-veloruh-gold transition-colors">
+                                    <i data-lucide="heart" class="w-5 h-5 ${heartClass}"></i>
+                                 </button>
+                            </div>
+                            <h4 class="font-serif text-base text-veloruh-base cursor-pointer" onclick="openProduct(${p.id})">${p.title}</h4>
+                            <div class="flex justify-center items-center space-x-2 mb-2">
+                                <span class="text-xs text-gray-400 font-sans line-through">₹${p.originalPrice.toLocaleString()}</span>
+                                <span class="font-price font-bold text-sm text-veloruh-base">₹${p.price.toLocaleString()}</span>
+                                <span class="text-[9px] font-bold text-veloruh-sale bg-red-50 px-1 rounded">${percentageOff}%</span>
+                            </div>
+                            <button onclick="addToCart(event, ${p.id})" class="w-full border border-veloruh-base bg-transparent text-veloruh-base py-2 uppercase tracking-widest text-[10px] hover:bg-veloruh-base hover:text-veloruh-cream transition-colors duration-300">Add to Cart</button>
+                        </div>
+                     `;
+                     trendingGrid.insertAdjacentHTML('beforeend', trendCard);
+                }
+            });
+        }
+
+        renderGrids();
+        
+        // Scroll Reveal
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.1 });
+        revealElements.forEach(element => revealObserver.observe(element));
+
+        // Three.js (Keep existing code)
+        function initThreeJS() {
+            const container = document.getElementById('fabric-canvas');
+            if (!container) return; 
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 0, 14);
+            camera.lookAt(0, 0, 0);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap; 
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            container.appendChild(renderer.domElement);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+            scene.add(ambientLight);
+            const spotLight = new THREE.SpotLight(0xfff0dd, 2);
+            spotLight.position.set(15, 15, 20);
+            spotLight.angle = 0.5;
+            spotLight.penumbra = 1;
+            spotLight.castShadow = true;
+            scene.add(spotLight);
+            const rimLight = new THREE.PointLight(0xC5A059, 1.5);
+            rimLight.position.set(-10, 5, 5);
+            scene.add(rimLight);
+            const fillLight = new THREE.DirectionalLight(0xccddff, 0.3);
+            fillLight.position.set(0, -5, 10);
+            scene.add(fillLight);
+
+            const geometry = new THREE.PlaneGeometry(35, 25, 128, 128);
+            const material = new THREE.MeshPhysicalMaterial({ 
+                color: 0x3E2723, roughness: 0.6, metalness: 0.1, clearcoat: 0.5, clearcoatRoughness: 0.6, side: THREE.DoubleSide, flatShading: false
+            });
+            const plane = new THREE.Mesh(geometry, material);
+            plane.receiveShadow = true;
+            plane.castShadow = true;
+            scene.add(plane);
+
+            const count = geometry.attributes.position.count;
+            const originalPositions = new Float32Array(count * 3);
+            const positions = geometry.attributes.position.array;
+            for (let i = 0; i < count; i++) {
+                originalPositions[i * 3] = positions[i * 3];
+                originalPositions[i * 3 + 1] = positions[i * 3 + 1];
+                originalPositions[i * 3 + 2] = positions[i * 3 + 2];
+            }
+
+            let time = 0;
+            function animate() {
+                requestAnimationFrame(animate);
+                time += 0.005;
+                const positions = geometry.attributes.position.array;
+                for (let i = 0; i < count; i++) {
+                    const x = originalPositions[i * 3];
+                    const y = originalPositions[i * 3 + 1];
+                    let z = Math.sin(x * 0.2 + time) * 2.0;
+                    z += Math.cos(y * 0.3 + time * 0.8) * 1.5;
+                    z += Math.sin((x + y) * 0.5 + time * 1.5) * 0.3;
+                    z += Math.cos(x * 3.0 + time) * 0.05;
+                    positions[i * 3 + 2] = z;
+                }
+                geometry.attributes.position.needsUpdate = true;
+                geometry.computeVertexNormals(); 
+                plane.rotation.x = -0.2; 
+                plane.rotation.z = 0.05;
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+        window.addEventListener('DOMContentLoaded', initThreeJS);
+    </script>
+</body>
+</html>
